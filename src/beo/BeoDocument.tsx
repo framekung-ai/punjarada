@@ -169,7 +169,7 @@ export const BeoDocument = forwardRef<HTMLDivElement, { beo: Beo; settings: Sett
 
       <table className="bd-table" style={zoneStyle(font.items)}>
         <thead>
-          <tr><th className="c" style={{ width: colW(40) }}>ลำดับ</th><th>รายการอาหาร เครื่องดื่ม และการบริการ</th><th className="n" style={{ width: colW(60) }}>จำนวน</th><th className="c" style={{ width: colW(56) }}>หน่วย</th><th className="n" style={{ width: colW(92) }}>ราคา</th><th className="n" style={{ width: colW(104) }}>รวม</th></tr>
+          <tr><th className="c" style={{ width: colW(40) }}>ลำดับ</th><th>รายการ</th><th className="n" style={{ width: colW(60) }}>จำนวน</th><th className="c" style={{ width: colW(56) }}>หน่วย</th><th className="n" style={{ width: colW(92) }}>ราคา</th><th className="n" style={{ width: colW(104) }}>รวม</th></tr>
         </thead>
         <tbody>
           {food.length > 0 && (

@@ -5,7 +5,7 @@ import { CUISINE_LABEL } from '../../lib/types'
 import { lineName } from '../../lib/cuisine'
 import { lineAmount, type PricingResult } from '../../lib/pricing'
 import { money, num } from '../../lib/thai'
-import { Field, Sheet, Stepper, useToast } from '../../components/ui'
+import { Field, Sheet, Stepper, useConfirm, useToast } from '../../components/ui'
 import { itemLine } from './model'
 
 /** Small "ระบุราคาเองได้" bubble: appears on its own and disappears after 7 seconds or on tap. */
@@ -83,12 +83,11 @@ export function EditLineSheet({ line, catalog, onSave, onDelete, onClose }: {
 }
 
 /** Vertical tab on the right edge: the cart. It gently nudges to show it can be opened. */
-export function CartTab({ count, total, onOpen }: { count: number; total: number; onOpen: () => void }) {
+export function CartTab({ count, onOpen }: { count: number; onOpen: () => void }) {
   return (
     <button type="button" className="cart-tab" onClick={onOpen} aria-label={`เปิดรายการที่เลือก ${count} รายการ`}>
       <ShoppingBasket size={20} aria-hidden />
       <span className="cart-tab-count num">{count}</span>
-      <span className="cart-tab-total num">{money(total).replace(/\.00$/, '')}</span>
       <ChevronLeft size={16} aria-hidden />
     </button>
   )
@@ -100,6 +99,7 @@ export function CartDrawer({ open, onClose, priced, catalog, updateLines, isAdmi
   updateLines: (fn: (l: BeoLine[]) => BeoLine[]) => void; isAdmin: boolean
 }) {
   const toast = useToast()
+  const confirm = useConfirm()
   const [editKey, setEditKey] = useState<string | null>(null)
   const editing = priced.lines.find((l) => l.key === editKey) ?? null
   const setQty = (key: string, q: number) => updateLines((ls) => (q <= 0 ? ls.filter((l) => l.key !== key) : ls.map((l) => (l.key === key ? { ...l, qty: q } : l))))
@@ -110,12 +110,11 @@ export function CartDrawer({ open, onClose, priced, catalog, updateLines, isAdmi
     toast(`ลบ ${name} แล้ว`)
   }
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  // minus down to 0 → ask first (the line is removed only when Sales confirms)
+  const minus = async (l: BeoLine, v: number) => {
+    if (v > 0) { setQty(l.key, v); return }
+    if (await confirm({ title: 'ลบรายการ?', message: <>ต้องการลบ <strong>{l.name}</strong> ออกจากรายการหรือไม่</>, confirmText: 'ลบรายการ', danger: true })) remove(l.key, l.name)
+  }
 
   const groups: [string, BeoLine[]][] = [
     ['อาหาร', priced.lines.filter((l) => l.kind === 'set' || l.kind === 'item' || l.kind === 'addon')],
@@ -127,13 +126,14 @@ export function CartDrawer({ open, onClose, priced, catalog, updateLines, isAdmi
 
   return (
     <>
-      <div className={`cart-overlay${open ? ' on' : ''}`} onClick={onClose} aria-hidden />
+      {/* pinned: the drawer stays open until Sales closes it with the arrow button */}
+      <div className={`cart-overlay${open ? ' on' : ''}`} aria-hidden />
       <aside className={`cart-drawer${open ? ' open' : ''}`} aria-hidden={!open} aria-label="รายการที่เลือก">
         <div className="cart-head">
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="ปิดรายการที่เลือก"><ChevronLeft size={22} aria-hidden style={{ transform: 'rotate(180deg)' }} /></button>
+          <button type="button" className="icon-btn cart-close" onClick={onClose} aria-label="ย่อรายการในตะกร้า"><ChevronLeft size={24} aria-hidden style={{ transform: 'rotate(180deg)' }} /></button>
           <div className="grow">
-            <strong>รายการที่เลือก</strong>
-            <div className="small muted">{count} รายการ · แตะ ✎ เพื่อแก้ไขจำนวน ไซส์ หรือราคา</div>
+            <strong>รายการในตะกร้า</strong>
+            <div className="small">{count} รายการ · แตะ ✎ เพื่อแก้ไขจำนวน ไซส์ หรือราคา</div>
           </div>
         </div>
 
@@ -165,7 +165,7 @@ export function CartDrawer({ open, onClose, priced, catalog, updateLines, isAdmi
                     <button className={`btn small${l.declined ? '' : ' primary'}`} onClick={() => toggle(l.key)}>{l.declined ? 'ไม่รับ' : 'รับ'}</button>
                   ) : (
                     <div className="cart-actions">
-                      <Stepper value={l.qty} min={0} onChange={(v) => setQty(l.key, v)} editable={false} />
+                      <Stepper value={l.qty} min={0} onChange={(v) => void minus(l, v)} editable={false} />
                       <button type="button" className="icon-btn act" aria-label={`แก้ไข ${l.name}`} title="แก้ไข" onClick={() => setEditKey(l.key)}><Pencil size={17} aria-hidden /></button>
                       <button type="button" className="icon-btn act danger" aria-label={`ลบ ${l.name}`} title="ลบ" onClick={() => remove(l.key, l.name)}><Trash2 size={17} aria-hidden /></button>
                     </div>

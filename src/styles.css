@@ -437,16 +437,15 @@ html { scroll-padding-top: 130px; scroll-padding-bottom: 96px; }
 
 /* ---------- รายการที่เลือก: right-hand drawer + edge tab ---------- */
 .cart-tab {
-  position: fixed; right: 0; top: 42%; z-index: 40;
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  width: 52px; padding: 12px 6px; border: 0; border-radius: 14px 0 0 14px;
+  position: fixed; right: 0; top: 40%; z-index: 40;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  width: 58px; min-height: 168px; padding: 18px 6px; border: 0; border-radius: 14px 0 0 14px;
   background: var(--brand, #0b7fc1); color: #fff; box-shadow: -4px 6px 18px rgba(15, 23, 35, .22);
   cursor: pointer; transform-origin: right center;
   animation: cart-nudge 4s ease-in-out 1.2s infinite;
 }
 .cart-tab:focus-visible { outline: 3px solid #f5c542; outline-offset: 2px; }
 .cart-tab-count { font-weight: 700; font-size: 1rem; background: #fff; color: var(--brand, #0b7fc1); border-radius: 999px; min-width: 26px; padding: 1px 6px; text-align: center; }
-.cart-tab-total { font-size: 11px; writing-mode: vertical-rl; letter-spacing: .5px; opacity: .95; }
 @keyframes cart-nudge {
   0%, 70%, 100% { transform: translateX(0); }
   76% { transform: translateX(-10px); }
@@ -456,16 +455,21 @@ html { scroll-padding-top: 130px; scroll-padding-bottom: 96px; }
 }
 @media (prefers-reduced-motion: reduce) { .cart-tab { animation: none; } }
 
-.cart-overlay { position: fixed; inset: 0; background: rgba(15, 23, 35, .4); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 60; }
-.cart-overlay.on { opacity: 1; pointer-events: auto; }
+/* layers: cart tab 40 < cart drawer 45 < edit / confirm sheets (.overlay 50) */
+.cart-overlay { position: fixed; inset: 0; background: rgba(15, 23, 35, .4); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 44; }
+.cart-overlay.on { opacity: 1; }
+@media (min-width: 1024px) { .cart-overlay, .cart-overlay.on { background: transparent; pointer-events: none; } }
 .cart-drawer {
-  position: fixed; top: 0; right: 0; bottom: 0; z-index: 61;
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 45;
   width: min(440px, 92vw); background: #fff; display: flex; flex-direction: column;
   box-shadow: -10px 0 30px rgba(15, 23, 35, .22);
   transform: translateX(104%); transition: transform .38s cubic-bezier(.2, .9, .3, 1.08);
 }
 .cart-drawer.open { transform: translateX(0); }
-.cart-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; border-bottom: 1px solid var(--line, #e3e8ef); padding-top: calc(14px + env(safe-area-inset-top)); }
+.cart-head { display: flex; align-items: center; gap: 10px; padding: 16px 14px 14px; padding-top: calc(16px + env(safe-area-inset-top)); background: #0b7fc1; color: #fff; }
+.cart-head strong { font-size: 1.35rem; font-weight: 700; color: #fff; }
+.cart-head .small { color: #fff; font-size: .95rem; opacity: .95; }
+.cart-head .icon-btn.cart-close { color: #fff; border: 1.5px solid rgba(255, 255, 255, .6); background: rgba(255, 255, 255, .12); width: 40px; height: 40px; border-radius: 12px; }
 .cart-body { flex: 1; overflow-y: auto; padding: 8px 14px; display: flex; flex-direction: column; gap: 14px; }
 .cart-group { display: flex; flex-direction: column; gap: 6px; }
 .cart-group-title { font-size: .82rem; font-weight: 700; color: var(--muted, #5b6573); }
@@ -475,7 +479,8 @@ html { scroll-padding-top: 130px; scroll-padding-bottom: 96px; }
 .cart-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 .cart-actions .icon-btn.act { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line, #e3e8ef); background: #fff; cursor: pointer; }
 .cart-actions .icon-btn.act.danger { color: #b42318; }
-.cart-foot { margin: 10px 14px calc(14px + env(safe-area-inset-bottom)); }
+.cart-foot { margin: 10px 14px calc(14px + env(safe-area-inset-bottom)); background: #fff7d1; border: 1px solid #f0d56a; }
+.cart-foot .row.between > span:last-child { font-weight: 700; }
 
 /* ---------- size picker (edit modal) ---------- */
 .size-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }

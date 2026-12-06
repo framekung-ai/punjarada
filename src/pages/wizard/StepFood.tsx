@@ -73,6 +73,14 @@ export function StepFood({ beo, catalog, priced, updateLines, isRegular, isAdmin
     prevFoc.current = sig
   }, [priced.lines, toast])
 
+  // the first item opens the cart drawer (it then stays open until Sales closes it)
+  const cartCount = priced.lines.filter((l) => l.kind !== 'foc').length
+  const prevCount = useRef(cartCount)
+  useEffect(() => {
+    if (prevCount.current === 0 && cartCount > 0) setCartOpen(true)
+    prevCount.current = cartCount
+  }, [cartCount, setCartOpen])
+
   const add = (l: BeoLine) => updateLines((ls) => [...ls, l])
   const qtyOf = (pred: (l: BeoLine) => boolean) => beo.lines.filter(pred).reduce((s, l) => s + l.qty, 0)
   const changeQty = (key: string, q: number) => updateLines((ls) => (q <= 0 ? ls.filter((l) => l.key !== key) : ls.map((l) => (l.key === key ? { ...l, qty: q } : l))))
@@ -202,7 +210,7 @@ export function StepFood({ beo, catalog, priced, updateLines, isRegular, isAdmin
         )}
       </Sheet>
 
-      <CartTab count={priced.lines.filter((l) => l.kind !== 'foc').length} total={priced.totals.subtotal} onOpen={() => setCartOpen(true)} />
+      <CartTab count={cartCount} onOpen={() => setCartOpen(true)} />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} priced={priced} catalog={catalog} updateLines={updateLines} isAdmin={isAdmin} />
     </div>
   )
