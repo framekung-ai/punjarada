@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Beo, BeoLine, Catalog, Cuisine, MealSlot, MenuItem, MenuSet, Service } from '../../lib/types'
 import { CUISINE_LABEL } from '../../lib/types'
-import { itemCuisine, lineName, mainCuisine, setCuisine } from '../../lib/cuisine'
+import { itemCuisine, mainCuisine, setCuisine } from '../../lib/cuisine'
 import { isRoomService } from '../../lib/roomService'
-import { checkBalance, displayName, lineAmount, ruleMatches, suggestFor, type PricingResult } from '../../lib/pricing'
+import { checkBalance, displayName, ruleMatches, suggestFor, type PricingResult } from '../../lib/pricing'
 import { money, num } from '../../lib/thai'
 import { Field, Sheet, Stepper, useToast } from '../../components/ui'
 import { addonLine, defaultQty, itemLine, serviceLine, setLine, templateFor } from './model'
+import { CartDrawer, CartTab, HintTip } from './CartDrawer'
 
 type Tab = 'set-cn' | 'set-th' | 'menu-cn' | 'menu-th' | 'service'
 const TAB_LABEL: Record<Tab, string> = {
@@ -136,7 +137,12 @@ export function StepFood({ beo, catalog, priced, updateLines, isRegular, isAdmin
                   </div>
                 </div>
                 {line ? <Stepper value={line.qty} min={0} onChange={(v) => changeQty(line.key, v)} editable={false} />
-                  : <button type="button" className="btn small primary" onClick={() => (s.priceEditable || s.price === 0 ? setSvcPick(s) : add(serviceLine(s)))}>+ เพิ่ม</button>}
+                  : (
+                    <span className="hint-anchor">
+                      {s.priceEditable && <HintTip key={s.id} text="ระบุราคาเองได้" />}
+                      <button type="button" className="btn small primary" onClick={() => (s.priceEditable || s.price === 0 ? setSvcPick(s) : add(serviceLine(s)))}>+ เพิ่ม</button>
+                    </span>
+                  )}
               </div>
             )
           })}
@@ -196,7 +202,8 @@ export function StepFood({ beo, catalog, priced, updateLines, isRegular, isAdmin
         )}
       </Sheet>
 
-      <CartSheet open={cartOpen} onClose={() => setCartOpen(false)} priced={priced} updateLines={updateLines} isAdmin={isAdmin} />
+      <CartTab count={priced.lines.filter((l) => l.kind !== 'foc').length} total={priced.totals.subtotal} onOpen={() => setCartOpen(true)} />
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} priced={priced} catalog={catalog} updateLines={updateLines} isAdmin={isAdmin} />
     </div>
   )
 }
@@ -341,57 +348,6 @@ function ServiceSheet({ svc, onClose, onAdd }: { svc: Service | null; onClose: (
         <input className="input num" inputMode="decimal" value={price} onChange={(e) => setPrice(Number(e.target.value.replace(/[^\d.]/g, '')) || 0)} />
       </Field>
       <Field label={`จำนวน (${svc.unit})`}><Stepper value={qty} min={1} onChange={setQty} /></Field>
-    </Sheet>
-  )
-}
-
-export function CartSheet({ open, onClose, priced, updateLines, isAdmin }: {
-  open: boolean; onClose: () => void; priced: PricingResult; updateLines: (fn: (l: BeoLine[]) => BeoLine[]) => void; isAdmin: boolean
-}) {
-  const setQty = (key: string, q: number) => updateLines((ls) => (q <= 0 ? ls.filter((l) => l.key !== key) : ls.map((l) => (l.key === key ? { ...l, qty: q } : l))))
-  const setPrice = (key: string, p: number) => updateLines((ls) => ls.map((l) => (l.key === key ? { ...l, unitPrice: p, manualPrice: true } : l)))
-  const toggle = (key: string) => updateLines((ls) => ls.map((l) => (l.key === key ? { ...l, declined: !l.declined } : l)))
-  const groups: [string, BeoLine[]][] = [
-    ['อาหาร', priced.lines.filter((l) => l.kind === 'set' || l.kind === 'item' || l.kind === 'addon')],
-    ['บริการ', priced.lines.filter((l) => l.kind === 'service')],
-    ['ของแถม (FOC)', priced.lines.filter((l) => l.kind === 'foc')],
-  ]
-  const t = priced.totals
-  return (
-    <Sheet open={open} onClose={onClose} title="รายการที่เลือก">
-      {groups.map(([title, ls]) => ls.length > 0 && (
-        <div key={title} className="stack" style={{ gap: 8 }}>
-          <div className="small muted" style={{ fontWeight: 700 }}>{title}</div>
-          {ls.map((l) => (
-            <div key={l.key} className="row" style={{ alignItems: 'flex-start' }}>
-              <div className="grow">
-                <div style={{ fontWeight: 600 }}>{lineName(l, priced.lines)}{l.kind === 'addon' && <span className="badge gold" style={{ marginLeft: 6 }}>แลกซื้อ</span>}{l.free && <span className="badge ok" style={{ marginLeft: 6 }}>ฟรี</span>}</div>
-                <div className="small muted">
-                  {l.kind === 'foc' ? `${num(l.qty)} ${l.unit} · ${l.detail ?? ''}` : (
-                    <>
-                      {isAdmin && l.kind !== 'set'
-                        ? <input className="inline-input" inputMode="decimal" value={l.unitPrice} onChange={(e) => setPrice(l.key, Number(e.target.value) || 0)} />
-                        : num(l.unitPrice)} × {num(l.qty)} = <strong className="num">{money(lineAmount(l))}</strong>
-                      {l.autoPriceRuleId && <span className="badge gold" style={{ marginLeft: 6 }}>{l.unitPrice === 0 ? 'ฟรี' : 'ส่วนลด'}</span>}
-                    </>
-                  )}
-                </div>
-              </div>
-              {l.kind === 'foc'
-                ? <button className={`btn small${l.declined ? '' : ' primary'}`} onClick={() => toggle(l.key)}>{l.declined ? 'ไม่รับ' : 'รับ'}</button>
-                : <Stepper value={l.qty} min={0} onChange={(v) => setQty(l.key, v)} editable={false} />}
-            </div>
-          ))}
-        </div>
-      ))}
-      {priced.lines.length === 0 && <div className="muted center">ยังไม่มีรายการ</div>}
-      <div className="card flat stack" style={{ gap: 4 }}>
-        <div className="row between"><span>รวม</span><span className="num">{money(t.subtotal + t.discount)}</span></div>
-        {(t.freeValue ?? 0) > 0 && <div className="row between"><span>รายการฟรี</span><span className="num">-{money(t.freeValue ?? 0)}</span></div>}
-        {(t.ruleDiscount ?? t.discount - (t.freeValue ?? 0)) > 0 && <div className="row between"><span>ส่วนลด</span><span className="num">-{money(t.ruleDiscount ?? t.discount - (t.freeValue ?? 0))}</span></div>}
-        <div className="row between" style={{ fontWeight: 700, fontSize: '1.1rem' }}><span>ยอดก่อน VAT</span><span className="num">{money(t.subtotal)}</span></div>
-        <div className="small muted">คิด / ไม่คิด VAT 7% เลือกได้ในขั้นสุดท้าย</div>
-      </div>
     </Sheet>
   )
 }

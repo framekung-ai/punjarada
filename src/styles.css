@@ -429,3 +429,65 @@ html { scroll-padding-top: 130px; scroll-padding-bottom: 96px; }
 .page-break-line { position: absolute; left: 0; right: 0; border-top: 3px dashed #d33; pointer-events: none; }
 .page-break-line span { position: absolute; right: 8px; top: -30px; background: #d33; color: #fff; font: 600 13px/1 'Sarabun', sans-serif; padding: 5px 10px; border-radius: 999px; }
 .font-grid > * { min-width: 0; }
+
+/* ---------- ห้องพัก: check-in / check-out calendars ---------- */
+.stay-dates { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 768px) { .stay-dates { grid-template-columns: 1fr 1fr; } }
+.stay-dates .chip { min-height: 40px; }
+
+/* ---------- รายการที่เลือก: right-hand drawer + edge tab ---------- */
+.cart-tab {
+  position: fixed; right: 0; top: 42%; z-index: 40;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  width: 52px; padding: 12px 6px; border: 0; border-radius: 14px 0 0 14px;
+  background: var(--brand, #0b7fc1); color: #fff; box-shadow: -4px 6px 18px rgba(15, 23, 35, .22);
+  cursor: pointer; transform-origin: right center;
+  animation: cart-nudge 4s ease-in-out 1.2s infinite;
+}
+.cart-tab:focus-visible { outline: 3px solid #f5c542; outline-offset: 2px; }
+.cart-tab-count { font-weight: 700; font-size: 1rem; background: #fff; color: var(--brand, #0b7fc1); border-radius: 999px; min-width: 26px; padding: 1px 6px; text-align: center; }
+.cart-tab-total { font-size: 11px; writing-mode: vertical-rl; letter-spacing: .5px; opacity: .95; }
+@keyframes cart-nudge {
+  0%, 70%, 100% { transform: translateX(0); }
+  76% { transform: translateX(-10px); }
+  82% { transform: translateX(0); }
+  88% { transform: translateX(-5px); }
+  94% { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) { .cart-tab { animation: none; } }
+
+.cart-overlay { position: fixed; inset: 0; background: rgba(15, 23, 35, .4); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 60; }
+.cart-overlay.on { opacity: 1; pointer-events: auto; }
+.cart-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 61;
+  width: min(440px, 92vw); background: #fff; display: flex; flex-direction: column;
+  box-shadow: -10px 0 30px rgba(15, 23, 35, .22);
+  transform: translateX(104%); transition: transform .38s cubic-bezier(.2, .9, .3, 1.08);
+}
+.cart-drawer.open { transform: translateX(0); }
+.cart-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; border-bottom: 1px solid var(--line, #e3e8ef); padding-top: calc(14px + env(safe-area-inset-top)); }
+.cart-body { flex: 1; overflow-y: auto; padding: 8px 14px; display: flex; flex-direction: column; gap: 14px; }
+.cart-group { display: flex; flex-direction: column; gap: 6px; }
+.cart-group-title { font-size: .82rem; font-weight: 700; color: var(--muted, #5b6573); }
+.cart-row { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--line, #e3e8ef); border-radius: 12px; }
+.cart-row.declined { opacity: .55; }
+.cart-name { font-weight: 600; line-height: 1.35; }
+.cart-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.cart-actions .icon-btn.act { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line, #e3e8ef); background: #fff; cursor: pointer; }
+.cart-actions .icon-btn.act.danger { color: #b42318; }
+.cart-foot { margin: 10px 14px calc(14px + env(safe-area-inset-bottom)); }
+
+/* ---------- size picker (edit modal) ---------- */
+.size-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.size-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line, #d7dee8); background: #fff; cursor: pointer; text-align: left; }
+.size-opt.on { border-color: var(--brand, #0b7fc1); background: #eef7fd; }
+
+/* ---------- one-time price tip ---------- */
+.hint-anchor { position: relative; display: inline-flex; }
+.hint-tip {
+  position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 5; white-space: nowrap;
+  background: #1f2937; color: #fff; font-size: 12px; padding: 5px 9px; border-radius: 8px; border: 0; cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 23, 35, .25); animation: tip-in .2s ease-out;
+}
+.hint-tip::after { content: ""; position: absolute; top: 100%; right: 18px; border: 6px solid transparent; border-top-color: #1f2937; }
+@keyframes tip-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

@@ -218,6 +218,16 @@ export function SettingsAdmin() {
           <Field label="VAT (%)"><input className="input num" value={Math.round(s.vatRate * 1000) / 10} onChange={(e) => set('vatRate', (Number(e.target.value) || 0) / 100)} /></Field>
         </div>
       </section>
+      <section className="card stack">
+        <h2>รูปแบบย่อ</h2>
+        <label className="row wrap" style={{ gap: 10, cursor: 'pointer' }}>
+          <input type="checkbox" checked={!!s.shortHeader} onChange={(e) => set('shortHeader', e.target.checked)} style={{ width: 20, height: 20 }} />
+          <span><strong>ใช้รูปแบบย่อหัวเอกสาร BEO</strong></span>
+        </label>
+        <div className="small muted">
+          เปิดแล้ว หัวเอกสารจะเหลือแค่โลโก้ ชื่อโรงแรมภาษาไทย และเบอร์โทรศัพท์ (ตัดที่อยู่และชื่อภาษาอังกฤษออก) ให้โลโก้สูงใกล้เคียงกล่องเลขที่ / วันที่ออกเอกสาร · มีผลกับเอกสารทุกใบ กดบันทึกด้านบนเพื่อใช้งาน
+        </div>
+      </section>
       <DocFontSettings settings={s} catalog={catalog} onChange={(f) => set('docFont', f)}
         dirty={JSON.stringify(docFont(s)) !== JSON.stringify(docFont(catalog.settings))}
         onSave={() => void save(() => saveSettings(s), 'บันทึกขนาดตัวอักษรแล้ว')} />

@@ -164,6 +164,8 @@ export interface Settings {
   vatRate: number
   /** active === false = ปิดใช้งาน (ไม่แสดงตอนสร้าง BEO) */
   rooms: { name: string; floor: string; active?: boolean }[]
+  /** รูปแบบย่อ: หัวเอกสาร BEO เหลือแค่โลโก้ ชื่อโรงแรมภาษาไทย และโทรศัพท์ */
+  shortHeader?: boolean
   /** ขนาดตัวอักษรในเอกสาร BEO แยกตามโซน (1 = ปกติ) */
   docFont?: DocFontScale
   eventTypes: string[]
@@ -288,6 +290,8 @@ export interface Beo {
   terms: string[]
   note: string
   totals: BeoTotals
+  /** ห้องพัก: วันที่เช็กเอาท์ (วันที่เช็กอิน = event.date, เวลา = event.start / event.end) */
+  stay?: { checkOut: string }
   /** Room service: เลขห้องพัก (ลูกค้า = “ห้อง {roomNo}”, ห้อง = ห้องพัก, วันที่/เวลา = ที่สั่ง) */
   roomNo?: string
   /** ผู้รับงาน (ผู้สร้าง) — ไม่เปลี่ยนเมื่อคนอื่นแก้ไข */

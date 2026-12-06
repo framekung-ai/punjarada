@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import {
-  Award, BriefcaseBusiness, ConciergeBell, CalendarDays, GraduationCap, HandPlatter, Heart, Presentation, Sparkles, Truck, UtensilsCrossed, Wine,
+  Award, BedDouble, BriefcaseBusiness, ConciergeBell, CalendarDays, GraduationCap, HandPlatter, Heart, Presentation, Sparkles, Truck, UtensilsCrossed, Wine,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -10,6 +10,7 @@ import {
  */
 const TYPE_RULES: [RegExp, LucideIcon][] = [
   [/room\s*-?\s*service|รูมเซอร์วิส/i, ConciergeBell],
+  [/^ห้องพัก$|โรงแรม|hotel|stay/i, BedDouble], // ห้องพัก (check-in / check-out)
   [/นอกสถานที่|ส่งอาหาร|จัดส่ง|delivery|catering/i, Truck],
   [/ประชุม|สัมมนา|meeting|seminar/i, Presentation],
   [/อบรม|รุ่น|ปฐมนิเทศ|training/i, GraduationCap],

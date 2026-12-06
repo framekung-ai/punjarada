@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Route, Routes, useNavigate } from 'react-router-dom'
 import type { Beo } from '../../lib/types'
 import { useCatalog } from '../../lib/catalog'
-import { ConciergeBell, Trash2, X } from 'lucide-react'
+import { BedDouble, ConciergeBell, Trash2, X } from 'lucide-react'
 import { deleteBeos, listBeosBetween, listDeleteRequests, listPendingBeos, recountCustomers } from '../../lib/db'
 import { addDaysIso, money, num, thaiDate, timeRange, todayIso } from '../../lib/thai'
 import { MonthPicker, monthRange } from '../../components/MonthPicker'
 import { SortTh, useSort } from '../../components/SortTable'
 import { EventTitle } from '../../components/EventTitle'
 import { isRoomService, listLabels } from '../../lib/roomService'
+import { isStay } from '../../lib/stay'
 import { Empty, errorText, Spinner, StatusBadge, useConfirm, useToast } from '../../components/ui'
 import { CategoriesAdmin, MenuAdmin, ServicesAdmin } from './CatalogAdmin'
 import { SetsAdmin } from './SetsAdmin'
@@ -90,6 +91,7 @@ function Dashboard() {
       cancelled: list.filter((b) => b.status === 'cancelled').length, revenue, top,
       guests: live.reduce((s, b) => s + (b.seating.guests || 0), 0),
       rsRevenue: rs.reduce((s, b) => s + b.totals.grandTotal, 0), rsCount: rs.length,
+      stayRevenue: live.filter(isStay).reduce((s, b) => s + b.totals.grandTotal, 0), stayCount: live.filter(isStay).length,
     }
   }, [beos])
   const today = todayIso()
@@ -134,12 +136,15 @@ function Dashboard() {
           <div className="stat-grid">
             {/* งานที่ยืนยันแล้ว / จัดงานแล้ว ของเดือนที่เลือก (รวม Room service) */}
             <div className="card stat"><div className="small muted">รายรับรวม</div><div className="v num">{money(stats.revenue)}</div></div>
-            <div className="card stat"><div className="small muted">จำนวนงาน</div><div className="v num">{num(stats.live)}</div></div>
+            <div className="card stat"><div className="small muted">จำนวนงาน</div><div className="v num">{num(stats.live)} <span className="stat-sub">(แขกรวม {num(stats.guests)} ท่าน)</span></div></div>
             <div className="card stat">
               <div className="small muted"><span className="rs-title"><ConciergeBell className="rs-ico" aria-hidden />รายรับ Room service</span></div>
               <div className="v num">{money(stats.rsRevenue)} <span className="stat-sub">({num(stats.rsCount)} งาน)</span></div>
             </div>
-            <div className="card stat"><div className="small muted">แขกรวม</div><div className="v num">{num(stats.guests)}</div></div>
+            <div className="card stat">
+              <div className="small muted"><span className="rs-title"><BedDouble className="rs-ico" aria-hidden />รายรับห้องพัก</span></div>
+              <div className="v num">{money(stats.stayRevenue)} <span className="stat-sub">({num(stats.stayCount)} งาน)</span></div>
+            </div>
           </div>
           <div className="grid2">
             <section className="card stack">

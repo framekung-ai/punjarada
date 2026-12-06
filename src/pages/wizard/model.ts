@@ -2,15 +2,32 @@ import type { AppUser, Beo, BeoLine, Catalog, Cuisine, MealTemplate, MenuItem, M
 import { newKey } from '../../lib/pricing'
 import { mainCuisine, setCuisine, THAI_TEMPLATE } from '../../lib/cuisine'
 import { isRoomService } from '../../lib/roomService'
+import { isStay, nightsBetween } from '../../lib/stay'
 
-/** step ids: 0 ประเภทงาน · 1 ลูกค้า · 2 รายละเอียดงาน · 3 แขกและโต๊ะ · 4 อาหาร · 5 สรุป · 6 Room service (ห้อง + วัน/เวลาที่สั่ง) */
+/** step ids: 0 ประเภทงาน · 1 ลูกค้า · 2 รายละเอียดงาน · 3 แขกและโต๊ะ (ห้องพัก: วันเข้าพัก + ผู้เข้าพัก) · 4 อาหาร · 5 สรุป · 6 Room service (ห้อง + วัน/เวลาที่สั่ง) */
 export const STEPS = ['ประเภทงาน', 'ลูกค้า', 'รายละเอียดงาน', 'แขกและโต๊ะ', 'อาหารและบริการ', 'สรุปและยืนยัน', 'ห้องพักและเวลาที่สั่ง'] as const
 export const STEP_ROOM_SERVICE = 6
+/** ห้องพัก: the check-in / check-out step replaces "รายละเอียดงาน" (2) and the tables step */
+export const STEP_STAY = 3
 const FULL_FLOW = [0, 1, 2, 3, 4, 5]
 /** Room service: no customer / event name / banquet room / tables — one page for room no. + order date/time */
 const ROOM_SERVICE_FLOW = [0, STEP_ROOM_SERVICE, 4, 5]
+/** ห้องพัก: customer → dates/guests → meal → summary */
+const STAY_FLOW = [0, 1, STEP_STAY, 4, 5]
 export function flowFor(b: Pick<Beo, 'eventType'>): number[] {
-  return isRoomService(b) ? ROOM_SERVICE_FLOW : FULL_FLOW
+  if (isRoomService(b)) return ROOM_SERVICE_FLOW
+  if (isStay(b)) return STAY_FLOW
+  return FULL_FLOW
+}
+/** the first step after the customer (where the event / stay / room details are filled) */
+export function detailStep(b: Pick<Beo, 'eventType'>): number {
+  if (isRoomService(b)) return STEP_ROOM_SERVICE
+  return isStay(b) ? STEP_STAY : 2
+}
+/** heading shown for a step (ห้องพัก uses its own wording for step 3) */
+export function stepTitle(step: number, b: Pick<Beo, 'eventType'>): string {
+  if (step === STEP_STAY && isStay(b)) return 'วันเข้าพักและผู้เข้าพัก'
+  return STEPS[step]
 }
 
 export function emptyBeo(user: AppUser): Beo {
@@ -52,14 +69,21 @@ export function validateStep(step: number, b: Beo): StepErrors {
     const d = b.customer.phone.replace(/\D/g, '')
     if (d.length < 9) e.phone = 'กรอกเบอร์โทรอย่างน้อย 9 หลัก'
   }
-  if (step === 2) {
+  if (step === 2 && !isStay(b)) {
     if (!b.event.name.trim()) e.eventName = 'กรอกชื่องาน'
     if (!b.event.date) e.date = 'เลือกวันที่จัดงาน'
     if (!b.event.start) e.start = 'เลือกเวลาเริ่ม'
     if (b.event.start && b.event.end && b.event.end <= b.event.start) e.end = 'เวลาเลิกต้องหลังเวลาเริ่ม'
     if (!b.event.room) e.room = 'เลือกห้องจัดงาน'
   }
-  if (step === 3) {
+  if (step === STEP_STAY && isStay(b)) {
+    if (!b.event.date) e.date = 'เลือกวันที่เช็กอิน'
+    if (!b.stay?.checkOut || b.stay.checkOut <= b.event.date) e.checkOut = 'เลือกวันที่เช็กเอาท์หลังวันเช็กอิน'
+    if (!b.event.start) e.start = 'ระบุเวลาเช็กอิน'
+    if (!b.event.end) e.end = 'ระบุเวลาเช็กเอาท์'
+    if (!(b.seating.guests > 0)) e.guests = 'ระบุจำนวนผู้เข้าพัก'
+    if (!b.seating.layout) e.layout = 'เลือกรูปแบบการจัดอาหาร'
+  } else if (step === STEP_STAY) {
     if (!(b.seating.guests > 0)) e.guests = 'ระบุจำนวนแขก'
     if (!b.seating.layout) e.layout = 'เลือกรูปแบบการจัดโต๊ะ'
   }
@@ -71,6 +95,9 @@ export function validateStep(step: number, b: Beo): StepErrors {
   }
   return e
 }
+
+/** nights of the stay, for the summary */
+export const stayNights = (b: Pick<Beo, 'event' | 'stay'>) => nightsBetween(b.event.date, b.stay?.checkOut ?? '')
 
 /** meal checklist: plated layout → 'plated'; mostly Thai food → 'thai'; otherwise Chinese banquet */
 export function templateFor(catalog: Catalog, layout: string, lines: BeoLine[] = []): MealTemplate {

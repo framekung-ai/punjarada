@@ -8,10 +8,12 @@ import { submitBeo, createBeo, findCustomer, getBeo, updateBeo } from '../../lib
 import { money } from '../../lib/thai'
 import { errorText, Spinner, useConfirm, useToast } from '../../components/ui'
 import { canEditBeo, editWarning } from '../editGuard'
-import { copyAsNew, emptyBeo, flowFor, STEP_ROOM_SERVICE, STEPS, validateStep, type StepErrors } from './model'
+import { copyAsNew, detailStep, emptyBeo, flowFor, STEP_ROOM_SERVICE, stepTitle, validateStep, type StepErrors } from './model'
 import { StepRoomService } from './StepRoomService'
 import { isRoomService } from '../../lib/roomService'
+import { isStay } from '../../lib/stay'
 import { StepCustomer, StepEvent, StepSeating, StepType } from './StepBasics'
+import { StepStay } from './StepStay'
 import { StepFood } from './StepFood'
 import { StepConfirm } from './StepConfirm'
 
@@ -50,14 +52,14 @@ export function Wizard() {
         const warn = acked ? null : editWarning(b, user)
         if (warn && !(await confirmModal(warn))) { navigate(`/beo/${id}`, { replace: true }); return }
         setBeoRaw(b)
-        setPos(Math.max(0, flowFor(b).indexOf(b.lines.length ? 4 : isRoomService(b) ? STEP_ROOM_SERVICE : 1)))
+        setPos(Math.max(0, flowFor(b).indexOf(b.lines.length ? 4 : isRoomService(b) ? STEP_ROOM_SERVICE : detailStep(b) === 2 ? 1 : detailStep(b))))
         findCustomer(b.customer.phone).then((c) => setRegular(!!c && c.beoCount > 0)).catch(() => {})
       }).catch((e) => setLoadErr(errorText(e)))
     } else {
       const copy = (location.state as { copyFrom?: Beo } | null)?.copyFrom
       const start = copy ? copyAsNew(copy, user) : emptyBeo(user)
       setBeoRaw(start)
-      if (copy) setPos(flowFor(start).indexOf(isRoomService(start) ? STEP_ROOM_SERVICE : 2))
+      if (copy) setPos(flowFor(start).indexOf(detailStep(start)))
     }
     return () => { alive = false }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -157,7 +159,7 @@ export function Wizard() {
           <div className="small muted">
             {beo.docNo ? `${beo.docNo}${beo.revision ? ` · Rev.${beo.revision}` : ''}` : 'BEO ใหม่'} · ขั้นที่ {curPos + 1}/{flow.length}
           </div>
-          <h1>{STEPS[step]}</h1>
+          <h1>{stepTitle(step, beo)}</h1>
         </div>
         {isDraft && beo.customer.name && (
           <button className="btn small" disabled={saving || !dirty} onClick={() => void saveDraft()}>{saving ? 'กำลังบันทึก…' : dirty ? 'บันทึกร่าง' : 'บันทึกแล้ว'}</button>
@@ -165,7 +167,7 @@ export function Wizard() {
       </div>
       <div className="wiz-progress">
         {flow.map((sid, i) => (
-          <span key={sid} className={i < curPos ? 'done' : i === curPos ? 'cur' : ''} title={STEPS[sid]} role="button" onClick={() => (i < curPos ? void go(i) : undefined)} />
+          <span key={sid} className={i < curPos ? 'done' : i === curPos ? 'cur' : ''} title={stepTitle(sid, beo)} role="button" onClick={() => (i < curPos ? void go(i) : undefined)} />
         ))}
       </div>
 
@@ -180,7 +182,7 @@ export function Wizard() {
       {step === 0 && <StepType {...stepProps} />}
       {step === 1 && <StepCustomer {...stepProps} onRegular={setRegular} />}
       {step === 2 && <StepEvent {...stepProps} />}
-      {step === 3 && <StepSeating {...stepProps} />}
+      {step === 3 && (isStay(beo) ? <StepStay {...stepProps} /> : <StepSeating {...stepProps} />)}
       {step === STEP_ROOM_SERVICE && <StepRoomService {...stepProps} />}
       {step === 4 && (
         <>
@@ -194,13 +196,13 @@ export function Wizard() {
       <div className="wiz-foot">
         <div className="inner">
           {curPos > 0 && <button className="btn" onClick={() => void go(curPos - 1)}>ย้อนกลับ</button>}
-          {step === 4 || step === 5 ? (
-            <button className="cartbar" onClick={() => { if (step === 4) setCartOpen(true) }}>
+          {step === 5 ? (
+            <div className="cartbar">
               <div className="grow">
-                <div className="small muted" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{lineCount} รายการ · {step === 4 ? 'ก่อน VAT' : beo.applyVat === false ? 'ไม่คิด VAT' : 'รวม VAT 7%'}{priced.lines.some((l) => l.kind === 'foc') ? ' · มีของแถม' : ''}</div>
-                <div className="total num">{money(step === 4 ? priced.totals.subtotal : priced.totals.grandTotal)}</div>
+                <div className="small muted" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{lineCount} รายการ · {beo.applyVat === false ? 'ไม่คิด VAT' : 'รวม VAT 7%'}{priced.lines.some((l) => l.kind === 'foc') ? ' · มีของแถม' : ''}</div>
+                <div className="total num">{money(priced.totals.grandTotal)}</div>
               </div>
-            </button>
+            </div>
           ) : <div className="grow" />}
           {!last
             ? <button className="btn primary" onClick={() => void go(curPos + 1)}>ถัดไป</button>

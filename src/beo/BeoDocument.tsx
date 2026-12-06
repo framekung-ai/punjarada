@@ -7,7 +7,8 @@ import { docFont, isEnlarged, zoneStyle } from '../lib/docFont'
 
 /** number columns grow with the table's font size so big numbers still fit */
 const colW = (px: number) => `calc(${px}px * var(--fz, 1))`
-import { bahtText, money, num, phoneFormat, thaiDate, timeRange, todayIso } from '../lib/thai'
+import { bahtText, money, num, phoneFormat, thaiDate, todayIso } from '../lib/thai'
+import { isStay, nightsBetween, STAY_CHECKIN_TIME, STAY_CHECKOUT_TIME } from '../lib/stay'
 import './beo-document.css'
 
 function tsToIso(v: unknown): string | null {
@@ -48,6 +49,12 @@ export const BeoDocument = forwardRef<HTMLDivElement, { beo: Beo; settings: Sett
   const freeCount = beo.lines.filter((l) => l.free && l.kind !== 'foc').length
   const ruleDiscount = beo.totals.ruleDiscount ?? Math.max(0, beo.totals.discount - freeValue)
   const rs = isRoomService(beo)
+  const st = isStay(beo)
+  const stayNightsCount = st ? nightsBetween(beo.event.date, beo.stay?.checkOut ?? '') : 0
+  // "(14:00 - 18:00 น.)" next to the activity heading
+  const timeNote = beo.event.start ? `${beo.event.start} - ${beo.event.end || beo.event.start} น.` : ''
+  // รูปแบบย่อ (Admin → ตั้งค่าทั่วไป): smaller header, only the Thai hotel name and phone
+  const short = !!settings.shortHeader
   // font size per zone (Admin → ตั้งค่าทั่วไป → ขนาดตัวอักษรในเอกสาร)
   const font = docFont(settings)
   const enlarged = isEnlarged(font)
@@ -78,12 +85,12 @@ export const BeoDocument = forwardRef<HTMLDivElement, { beo: Beo; settings: Sett
       {beo.status === 'draft' && <div className="bd-watermark">แบบร่าง</div>}
       {beo.status === 'cancelled' && <div className="bd-watermark red">ยกเลิก</div>}
       {beo.status === 'pending' && <div className="bd-watermark gold">รอยืนยัน</div>}
-      <header className="bd-head" style={zoneStyle(font.header)}>
+      <header className={`bd-head${short ? ' short' : ''}`} style={zoneStyle(font.header)}>
         <img src="/logo-256.jpg" alt="" className="bd-logo" />
         <div className="bd-hotel">
           <div className="bd-hotel-name">{settings.hotelName}</div>
-          <div className="bd-hotel-en">{settings.hotelNameEn}</div>
-          {settings.address && <div className="bd-small">{settings.address}</div>}
+          {!short && <div className="bd-hotel-en">{settings.hotelNameEn}</div>}
+          {!short && settings.address && <div className="bd-small">{settings.address}</div>}
           {settings.phone && <div className="bd-small">โทร {settings.phone}</div>}
         </div>
         <div className="bd-docbox">
@@ -132,20 +139,30 @@ export const BeoDocument = forwardRef<HTMLDivElement, { beo: Beo; settings: Sett
               <Row label="ผู้ประสานงาน" value={[beo.customer.contactName, beo.customer.contactPhone && phoneFormat(beo.customer.contactPhone)].filter(Boolean).join(' · ')} />
             )}
           </div>
-          <div className="bd-col">
-            <div className="bd-colhead">ข้อมูลกิจกรรม</div>
-            <Row label="ชื่องาน" value={beo.event.name} />
-            <Row label="ประเภทงาน" value={beo.eventType} />
-            <Row label="วันที่จัดงาน" value={thaiDate(beo.event.date, { weekday: true })} />
-            <Row label="เวลา" value={timeRange(beo.event.start, beo.event.end)} />
-            <Row label="จำนวนแขก" value={s.guests ? `${num(s.guests)} ท่าน` : ''} />
-          </div>
+          {st ? (
+            <div className="bd-col">
+              <div className="bd-colhead">ข้อมูลห้องพัก</div>
+              <Row label="เช็กอิน" value={`${thaiDate(beo.event.date, { weekday: true })} · ${beo.event.start || STAY_CHECKIN_TIME} น.`} />
+              <Row label="เช็กเอาท์" value={`${thaiDate(beo.stay?.checkOut ?? '', { weekday: true })} · ${beo.event.end || STAY_CHECKOUT_TIME} น.`} />
+              <Row label="จำนวนผู้เข้าพัก" value={s.guests ? `${num(s.guests)} ท่าน` : ''} />
+            </div>
+          ) : (
+            <div className="bd-col">
+              <div className="bd-colhead">ข้อมูลกิจกรรม{timeNote && <span className="bd-timenote"> ({timeNote})</span>}</div>
+              <Row label="ชื่องาน" value={beo.event.name} />
+              <Row label="ประเภทงาน" value={beo.eventType} />
+              <Row label="วันที่จัดงาน" value={thaiDate(beo.event.date, { weekday: true })} />
+              <Row label="จำนวนแขก" value={s.guests ? `${num(s.guests)} ท่าน` : ''} />
+            </div>
+          )}
         </section>
   
         <section className="bd-venue" style={zoneStyle(font.info)}>
           <div><span>ห้อง</span><b>{beo.event.room || '-'}</b></div>
-          <div><span>รูปแบบ</span><b>{s.layout || '-'}</b></div>
-          <div><span>จำนวนโต๊ะ</span><b>{seatText || '-'}</b></div>
+          <div><span>{st ? 'การจัดอาหาร' : 'รูปแบบ'}</span><b>{s.layout || '-'}</b></div>
+          {st
+            ? <div><span>จำนวนคืน</span><b>{stayNightsCount > 0 ? `${num(stayNightsCount)} คืน` : '-'}</b></div>
+            : <div><span>จำนวนโต๊ะ</span><b>{seatText || '-'}</b></div>}
         </section>
       </>
       )}

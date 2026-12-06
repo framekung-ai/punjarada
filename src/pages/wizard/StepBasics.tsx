@@ -7,6 +7,7 @@ import { phoneFormat, thaiDate } from '../../lib/thai'
 import type { StepErrors } from './model'
 import { LayoutIcon, TypeIcon } from './icons'
 import { fromRoomService, isRoomService, isRoomServiceType, toRoomService } from '../../lib/roomService'
+import { fromStay, isStay, isStayType, toStay } from '../../lib/stay'
 
 export interface StepProps {
   beo: Beo
@@ -42,7 +43,10 @@ export function StepType({ beo, setBeo, catalog, errors }: StepProps) {
             <button key={t} type="button" className={`choice${on ? ' on' : ''}`} onClick={() => setBeo((b) => {
               // Room service: room no. + order time only — customer, event name and room are filled automatically
               if (isRoomServiceType(t)) return toRoomService(b, t, catalog.settings)
-              const base = isRoomService(b) ? fromRoomService(b, t, catalog.settings) : b
+              // ห้องพัก: check-in / check-out dates and times are filled with defaults (14:00 / 12:00)
+              if (isStayType(t)) return toStay(b, t, catalog.settings)
+              const fromStayBeo = isStay(b) ? fromStay(b, t) : b
+              const base = isRoomService(fromStayBeo) ? fromRoomService(fromStayBeo, t, catalog.settings) : fromStayBeo
               return {
                 ...base,
                 eventType: t === 'อื่นๆ' ? (other || 'อื่นๆ') : t,

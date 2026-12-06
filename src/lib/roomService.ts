@@ -1,6 +1,7 @@
 // Room service orders use the same BEO document, with less to fill in:
 // room number + order date/time instead of customer, event name and banquet room.
 import type { Beo, Settings } from './types'
+import { thaiDate } from './thai'
 
 /** event type chosen in the form — Admin named it “Room service” in settings */
 export const isRoomServiceType = (eventType: string | undefined) => /room\s*-?\s*service|รูมเซอร์วิส/i.test(eventType ?? '')
@@ -52,7 +53,12 @@ export function fromRoomService(b: Beo, eventType: string, settings: Pick<Settin
 }
 
 /** title / second line / room column used in lists */
-export function listLabels(b: Pick<Beo, 'eventType' | 'event' | 'customer' | 'roomNo'>): { title: string; sub: string; room: string; rs: boolean } {
+export function listLabels(b: Pick<Beo, 'eventType' | 'event' | 'customer' | 'roomNo'> & { stay?: { checkOut: string } }): { title: string; sub: string; room: string; rs: boolean } {
   if (isRoomServiceType(b.eventType)) return { title: 'Room service', sub: b.roomNo ? `ห้อง ${b.roomNo}` : b.customer.name, room: GUEST_ROOM, rs: true }
+  // ห้องพัก: no event name — show the stay dates instead
+  if ((b.eventType ?? '').trim() === 'ห้องพัก') {
+    const range = b.event.date && b.stay?.checkOut ? `${thaiDate(b.event.date, { short: true })} – ${thaiDate(b.stay.checkOut, { short: true })}` : 'ยังไม่กำหนดวัน'
+    return { title: 'ห้องพัก', sub: b.customer.name, room: range, rs: false }
+  }
   return { title: b.event.name || '(ยังไม่มีชื่องาน)', sub: b.customer.name, room: b.event.room, rs: false }
 }

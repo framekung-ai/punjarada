@@ -26,7 +26,7 @@
 .bd-col { border: 1px solid #d7dee8; border-radius: 8px; overflow: hidden; }
 .bd-colhead { background: #e6f3fb; color: #075f91; font-weight: 700; padding: 6px 12px; }
 .bd-colhead.small { background: none; padding: 0 0 4px; font-size: calc(12.5px * var(--fz, 1)); }
-.bd-row { display: flex; gap: 8px; padding: 5px 12px; border-top: 1px solid #eef1f5; }
+.bd-row { display: flex; gap: 8px; padding: 2px 12px; border-top: 1px solid #eef1f5; }
 .bd-row:first-of-type { border-top: 0; }
 .bd-l { width: calc(92px * var(--fz, 1)); flex-shrink: 0; color: #4a5566; }
 .bd-v { font-weight: 600; word-break: break-word; }
@@ -67,3 +67,11 @@
 .bd-sum-right .bd-disc-total span { color: #1b2430; font-weight: 600; }
 /* big table font → set-menu dishes in one column so they don't squeeze */
 .bd-setlist.one-col { columns: 1; }
+
+/* รูปแบบย่อ — shorter header: logo + Thai name + phone, about the height of the document-number box */
+.bd-head.short { padding-bottom: 8px; gap: 14px; align-items: center; }
+.bd-head.short .bd-logo { width: calc(54px * var(--fz, 1)); height: calc(54px * var(--fz, 1)); }
+.bd-head.short .bd-hotel { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.bd-head.short .bd-hotel-name { font-size: calc(17px * var(--fz, 1)); margin-bottom: 2px; }
+.bd-head.short .bd-small { font-size: calc(12px * var(--fz, 1)); }
+.bd-timenote { font-weight: 400; color: #4a5566; }
