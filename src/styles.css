@@ -519,3 +519,7 @@ html { scroll-padding-top: 130px; scroll-padding-bottom: 96px; }
 .check-row { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
 .check-row input { width: 20px; height: 20px; }
 .quick-add { background: #f4f9fd; }
+
+/* picker: search first, quick add separated below when nothing matches */
+.picker-hint { padding: 4px 2px; }
+.quick-empty { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }

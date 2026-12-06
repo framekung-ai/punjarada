@@ -124,12 +124,15 @@ function SetEditor({ value, onClose, onSave, onDelete }: {
     setLastAdded(it.name)
     setQ('')
   }
+  /** the quick-add box starts with what was searched for */
+  const quickName = quick || q.trim()
   const addQuick = () => {
-    const name = quick.trim()
+    const name = quickName.trim()
     if (!name) return
     set('items', [...s.items, { course: quickCourse, name }])
     setLastAdded(name)
     setQuick('')
+    setQ('')
   }
   const toggleInclude = (k: DrinkKey) => set('includes', s.includes.includes(k) ? s.includes.filter((x) => x !== k) : [...s.includes, k])
   const finalSet: MenuSet = { ...s, drinksText: composeDrinks(s.includes, otherOn ? otherText : '') }
@@ -283,7 +286,8 @@ function SetEditor({ value, onClose, onSave, onDelete }: {
           <input className="input search-input" type="search" placeholder="ค้นหาเมนู…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหาเมนู" />
         </div>
         {lastAdded && <div className="small added-note"><Check size={14} aria-hidden /> เพิ่ม “{lastAdded}” แล้ว</div>}
-        {q.trim() && (
+        {!q.trim() && <div className="small muted picker-hint">พิมพ์ชื่ออาหารเพื่อค้นหาในเมนู{CUISINE_LABEL[cuisine]}</div>}
+        {q.trim() && matches.length > 0 && (
           <div className="menu-list">
             {matches.map((m) => (
               <div key={m.id} className="menu-card">
@@ -296,21 +300,25 @@ function SetEditor({ value, onClose, onSave, onDelete }: {
                   : <button type="button" className="btn small primary" onClick={() => addItem(m.id)}><Plus size={16} aria-hidden /> เพิ่ม</button>}
               </div>
             ))}
-            {matches.length === 0 && <div className="small muted">ไม่พบในเมนู{CUISINE_LABEL[cuisine]}</div>}
           </div>
         )}
-        <div className="card flat stack quick-add">
-          <strong>เพิ่มด่วน (ไม่มีในเมนู)</strong>
-          <div className="row wrap">
-            <input className="input grow" style={{ minWidth: 160 }} value={quick} placeholder="ชื่ออาหาร" aria-label="ชื่ออาหารที่เพิ่มด่วน"
-              onChange={(e) => { setQuick(e.target.value); setQuickCourse(guessCourse(e.target.value.trim())) }}
-              onKeyDown={(e) => { if (e.key === 'Enter') addQuick() }} />
-            <select className="input" style={{ width: 'auto' }} value={quickCourse} aria-label="ประเภทอาหาร" onChange={(e) => setQuickCourse(e.target.value as CourseId)}>
-              {COURSES.map((c) => <option key={c} value={c}>{COURSE_LABEL[c]}</option>)}
-            </select>
+        {q.trim() && matches.length === 0 && (
+          <div className="quick-empty">
+            <div className="small muted">ไม่พบ “{q.trim()}” ในเมนู{CUISINE_LABEL[cuisine]}</div>
+            <div className="card flat stack quick-add">
+              <strong>เพิ่มด่วน (ไม่มีในเมนู)</strong>
+              <div className="row wrap">
+                <input className="input grow" style={{ minWidth: 160 }} value={quickName} placeholder="ชื่ออาหาร" aria-label="ชื่ออาหารที่เพิ่มด่วน"
+                  onChange={(e) => { setQuick(e.target.value); setQuickCourse(guessCourse(e.target.value.trim())) }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') addQuick() }} />
+                <select className="input" style={{ width: 'auto' }} value={quickCourse} aria-label="ประเภทอาหาร" onChange={(e) => setQuickCourse(e.target.value as CourseId)}>
+                  {COURSES.map((c) => <option key={c} value={c}>{COURSE_LABEL[c]}</option>)}
+                </select>
+              </div>
+              <button type="button" className="btn primary" disabled={!quickName.trim()} onClick={addQuick}><Plus size={16} aria-hidden /> เพิ่มทันที</button>
+            </div>
           </div>
-          <button type="button" className="btn primary" disabled={!quick.trim()} onClick={addQuick}><Plus size={16} aria-hidden /> เพิ่มทันที</button>
-        </div>
+        )}
       </Sheet>
     </Sheet>
   )
