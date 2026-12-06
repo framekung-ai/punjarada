@@ -138,7 +138,7 @@ function SetEditor({ value, onClose, onSave, onDelete }: {
   const finalSet: MenuSet = { ...s, drinksText: composeDrinks(s.includes, otherOn ? otherText : '') }
 
   return (
-    <Sheet open locked={picker} onClose={onClose} title={s.id ? `แก้ไข ${value.name}` : 'สร้างเซ็ตเมนู'} footer={
+    <Sheet open locked onClose={onClose} title={s.id ? `แก้ไข ${value.name}` : 'สร้างเซ็ตเมนู'} footer={
       <div className="row">
         {s.id && <button className="btn danger" onClick={() => void onDelete(s)}>ลบ</button>}
         {step > 0 && <button className="btn" onClick={() => setStep(step - 1)}><ChevronLeft size={18} aria-hidden /> ย้อนกลับ</button>}
@@ -279,7 +279,7 @@ function SetEditor({ value, onClose, onSave, onDelete }: {
         </div>
       )}
 
-      <Sheet open={picker} locked onClose={() => setPicker(false)} title="เพิ่มรายการอาหารในเซ็ต"
+      <Sheet open={picker} locked className="picker-sheet" onClose={() => setPicker(false)} title="เพิ่มรายการอาหารในเซ็ต"
         footer={<button className="btn primary block big" onClick={() => setPicker(false)}>เสร็จ ({s.items.length} รายการ)</button>}>
         <div className="search-wrap">
           <Search className="search-ico" size={18} aria-hidden />
@@ -288,16 +288,18 @@ function SetEditor({ value, onClose, onSave, onDelete }: {
         {lastAdded && <div className="small added-note"><Check size={14} aria-hidden /> เพิ่ม “{lastAdded}” แล้ว</div>}
         {!q.trim() && <div className="small muted picker-hint">พิมพ์ชื่ออาหารเพื่อค้นหาในเมนู{CUISINE_LABEL[cuisine]}</div>}
         {q.trim() && matches.length > 0 && (
-          <div className="menu-list">
+          <div className="menu-list picker-list">
             {matches.map((m) => (
-              <div key={m.id} className="menu-card">
+              <div key={m.id} className="menu-card picker-item">
                 <div className="grow">
                   <div className="name">{displayName(m)}</div>
                   <div className="small muted num">{m.price ? `${num(m.price)} บาท` : 'เฉพาะเซ็ต'}</div>
                 </div>
-                {m.variants.length
-                  ? m.variants.map((v) => <button key={v} type="button" className="btn small" onClick={() => addItem(m.id, v)}>+ {v}</button>)
-                  : <button type="button" className="btn small primary" onClick={() => addItem(m.id)}><Plus size={16} aria-hidden /> เพิ่ม</button>}
+                <div className="picker-actions">
+                  {m.variants.length
+                    ? m.variants.map((v) => <button key={v} type="button" className="btn small" onClick={() => addItem(m.id, v)}>+ {v}</button>)
+                    : <button type="button" className="btn small primary" onClick={() => addItem(m.id)}><Plus size={16} aria-hidden /> เพิ่ม</button>}
+                </div>
               </div>
             ))}
           </div>
@@ -306,7 +308,7 @@ function SetEditor({ value, onClose, onSave, onDelete }: {
           <div className="quick-empty">
             <div className="small muted">ไม่พบ “{q.trim()}” ในเมนู{CUISINE_LABEL[cuisine]}</div>
             <div className="card flat stack quick-add">
-              <strong>เพิ่มด่วน (ไม่มีในเมนู)</strong>
+              <strong>ไม่มีในเมนู? เพิ่มชื่อรายการลงไปได้เลย</strong>
               <div className="row wrap">
                 <input className="input grow" style={{ minWidth: 160 }} value={quickName} placeholder="ชื่ออาหาร" aria-label="ชื่ออาหารที่เพิ่มด่วน"
                   onChange={(e) => { setQuick(e.target.value); setQuickCourse(guessCourse(e.target.value.trim())) }}

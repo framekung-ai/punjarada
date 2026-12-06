@@ -44,8 +44,8 @@ export function Stepper({ value, onChange, min = 0, max = 9999, step = 1, editab
 }
 
 /** locked = tapping outside / Esc does NOT close it; only the × button (or the footer) does */
-export function Sheet({ open, onClose, title, children, footer, locked }: {
-  open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; footer?: ReactNode; locked?: boolean
+export function Sheet({ open, onClose, title, children, footer, locked, className }: {
+  open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; footer?: ReactNode; locked?: boolean; className?: string
 }) {
   useEffect(() => {
     if (!open) return
@@ -58,7 +58,7 @@ export function Sheet({ open, onClose, title, children, footer, locked }: {
   if (!open) return null
   return (
     <div className="overlay" onClick={locked ? undefined : onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+      <div className={`sheet${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className="grab" />
         {title && <div className="row between" style={{ marginBottom: 12 }}><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="ปิด">×</button></div>}
         <div className="stack">{children}</div>

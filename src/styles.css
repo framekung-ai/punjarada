@@ -518,8 +518,17 @@ html { scroll-padding-top: 130px; scroll-padding-bottom: 96px; }
 .added-note { color: #136b3a; display: inline-flex; align-items: center; gap: 6px; }
 .check-row { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
 .check-row input { width: 20px; height: 20px; }
-.quick-add { background: #f4f9fd; }
+.quick-add { background: #fff1e0; border: 1px solid #f7c98f; }
+.quick-add > strong { color: #9a4b00; }
 
 /* picker: search first, quick add separated below when nothing matches */
 .picker-hint { padding: 4px 2px; }
 .quick-empty { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+
+/* picker: taller and wider, results in 2 columns on larger screens, name never squeezed */
+.sheet.picker-sheet { max-width: 640px; min-height: min(80vh, 720px); }
+.picker-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 640px) { .picker-list { grid-template-columns: 1fr 1fr; } }
+.picker-item { flex-wrap: wrap; align-items: flex-start; }
+.picker-item .grow { flex: 1 1 100%; min-width: 0; }
+.picker-actions { display: flex; gap: 8px; flex-wrap: wrap; }
