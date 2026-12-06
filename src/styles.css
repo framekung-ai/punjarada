@@ -496,3 +496,26 @@ html { scroll-padding-top: 130px; scroll-padding-bottom: 96px; }
 }
 .hint-tip::after { content: ""; position: absolute; top: 100%; right: 18px; border: 6px solid transparent; border-top-color: #1f2937; }
 @keyframes tip-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ---------- เซ็ตเมนู (admin): step bar, cart-like list, quick add ---------- */
+.set-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 4px; }
+.set-step { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border: 0; background: none; cursor: pointer; color: var(--muted, #5b6573); font-size: .85rem; border-radius: 10px; }
+.set-step .num-dot { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #e6eef5; font-weight: 700; }
+.set-step.cur { color: #075f91; font-weight: 700; }
+.set-step.cur .num-dot { background: #0b7fc1; color: #fff; }
+.set-step.done .num-dot { background: #d8f0e3; color: #136b3a; }
+.set-step:focus-visible { outline: 3px solid #f5c542; outline-offset: 2px; }
+.set-cart { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.set-cart-row { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line, #e3e8ef); border-radius: 12px; background: #fff; }
+.set-cart-no { width: 26px; height: 26px; border-radius: 8px; background: #e6f3fb; color: #075f91; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+.set-cart-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.set-cart-actions { display: flex; gap: 2px; flex-shrink: 0; }
+.set-course { min-height: 32px; padding: 2px 8px; font-size: .85rem; width: auto; max-width: 100%; margin-top: 4px; }
+.empty-set { border: 1.5px dashed #c7d6e4; border-radius: 12px; padding: 18px; text-align: center; color: var(--muted, #5b6573); }
+.search-wrap { position: relative; }
+.search-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #5b6573; pointer-events: none; }
+.search-input { padding-left: 40px; }
+.added-note { color: #136b3a; display: inline-flex; align-items: center; gap: 6px; }
+.check-row { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.check-row input { width: 20px; height: 20px; }
+.quick-add { background: #f4f9fd; }
