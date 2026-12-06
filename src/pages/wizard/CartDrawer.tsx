@@ -46,7 +46,7 @@ export function EditLineSheet({ line, catalog, onSave, onDelete, onClose }: {
 
   const unit = item?.priceType === 'perWeight' ? 'ขีด' : line.unit
   return (
-    <Sheet open onClose={onClose} title={lineName(line, [line])}
+    <Sheet open onClose={onClose} locked title={lineName(line, [line])}
       footer={
         <div className="row">
           <button className="btn danger" onClick={onDelete}><Trash2 size={18} aria-hidden /> ลบรายการ</button>

@@ -325,7 +325,7 @@ function PickItemSheet({ item, qty0, cuisine, onClose, onAdd }: { item: MenuItem
   if (!item) return null
   const option = item.priceType === 'byOption' ? item.options?.[opt] : undefined
   return (
-    <Sheet open onClose={onClose} title={`${item.name} (${CUISINE_LABEL[cuisine]})`}
+    <Sheet open onClose={onClose} locked title={`${item.name} (${CUISINE_LABEL[cuisine]})`}
       footer={<button className="btn primary block big" onClick={() => onAdd(itemLine(item, qty, { variant: variant || undefined, option }, cuisine))}>เพิ่มรายการ</button>}>
       {item.variants.length > 0 && (
         <Field label="เลือก">
@@ -350,7 +350,7 @@ function ServiceSheet({ svc, onClose, onAdd }: { svc: Service | null; onClose: (
   useEffect(() => { setPrice(svc?.price ?? 0); setQty(1) }, [svc])
   if (!svc) return null
   return (
-    <Sheet open onClose={onClose} title={svc.name}
+    <Sheet open onClose={onClose} locked title={svc.name}
       footer={<button className="btn primary block big" onClick={() => onAdd(serviceLine(svc, qty, price))}>เพิ่ม {money(price * qty)} บาท</button>}>
       <Field label={`ราคาต่อ${svc.unit} (บาท)`}>
         <input className="input num" inputMode="decimal" value={price} onChange={(e) => setPrice(Number(e.target.value.replace(/[^\d.]/g, '')) || 0)} />
